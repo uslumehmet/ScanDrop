@@ -1,0 +1,132 @@
+:root {
+  --zemin: #fff;
+  --yuzey: #f5f4f6;
+  --nokta: #cfcad6;
+  --cizgi: #dddae1;
+  --yazi: #161616;
+  --soluk: #5e5b63;
+  --mor: #603699;
+  --mor-yazi: #603699;
+  --hata: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #0e0e0e;
+    --yuzey: #1a1a1a;
+    --nokta: #3c3c3c;
+    --cizgi: #343434;
+    --yazi: #f2f2f2;
+    --soluk: #a9a9a9;
+    --mor: #5f3a94;
+    --mor-yazi: #bb9bea;
+    --hata: #ff8a80;
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--zemin);
+  color: var(--yazi);
+  font: 17px/1.45 system-ui, -apple-system, Roboto, sans-serif;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+  -webkit-text-size-adjust: 100%;
+}
+::selection { background: #d9c6f3; color: #161616; }
+header { text-align: center; padding-bottom: 20px; }
+h1 { font-size: 1.6rem; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 1.1rem; margin-bottom: 4px; }
+header p, #bos, #metinSonuc { color: var(--soluk); }
+header p { margin-top: 6px; }
+main { display: grid; gap: 28px; }
+main > * { min-width: 0; }
+
+.kagit {
+  display: grid;
+  gap: 12px;
+  padding: 36px 24px;
+  border-radius: 20px;
+  background: radial-gradient(var(--nokta) 1.1px, transparent 1.3px) center / 16px 16px var(--yuzey);
+}
+.dugme {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 18px;
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  background: var(--zemin);
+  color: var(--yazi);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.dugme.ana { background: var(--mor); border-color: var(--mor); color: #fff; }
+.dugme:active { opacity: .75; }
+.dugme input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+.dugme:has(input:focus-visible), .dugme:focus-visible, .satir button:focus-visible, .satir a:focus-visible, #temizle:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--mor-yazi);
+  outline-offset: 2px;
+}
+
+form { display: grid; gap: 8px; }
+form label { font-weight: 600; }
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  background: var(--yuzey);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+#metinSonuc:empty { display: none; }
+
+#toplu { display: grid; gap: 10px; padding: 10px 0 6px; }
+#toplu:empty, #topluDurum:empty { display: none; }
+#toplu .dugme:disabled { opacity: .6; cursor: default; }
+#topluDurum { color: var(--soluk); padding-bottom: 6px; }
+
+.liste { list-style: none; padding: 0; }
+.liste:empty { display: none; }
+.satir { padding: 14px 0; border-bottom: 1px solid var(--cizgi); }
+.satir:last-child { border-bottom: 0; }
+.ad { overflow-wrap: anywhere; font-weight: 600; }
+.metin { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12em; overflow: auto; }
+.bilgi { color: var(--soluk); font-size: .92rem; }
+.satir.hata .bilgi { color: var(--hata); }
+.islemler { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.islemler:empty { display: none; }
+.baslikSatiri { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.islemler button, .islemler a, #temizle {
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--mor-yazi);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+#temizle:disabled { opacity: .6; cursor: default; }
+progress { display: block; width: 100%; height: 6px; margin: 8px 0 4px; border: 0; border-radius: 3px; overflow: hidden; background: var(--cizgi); -webkit-appearance: none; appearance: none; }
+progress::-webkit-progress-bar { background: var(--cizgi); }
+progress::-webkit-progress-value { background: var(--mor-yazi); }
+progress::-moz-progress-bar { background: var(--mor-yazi); }
+
+dialog {
+  width: 100vw; max-width: none; height: 100dvh; max-height: none;
+  border: 0; padding: 24px 20px;
+  background: var(--zemin); color: var(--yazi);
+}
+dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 16px; text-align: center; }
+#resimler { display: grid; gap: 20px; overflow-y: auto; align-content: safe center; }
+#resimler img { width: 100%; height: auto; -webkit-touch-callout: default; }
+#resimler img:only-child { height: 100%; min-height: 0; object-fit: contain; }
+.kopuk main { opacity: .45; }

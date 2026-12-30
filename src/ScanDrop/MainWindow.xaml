@@ -1,0 +1,147 @@
+<Window x:Class="ScanDrop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="620" Height="700" MinWidth="520" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Icon="app.ico"
+        Background="{DynamicResource Zemin}" Foreground="{DynamicResource Yazi}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True"
+        AllowDrop="True" DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop" PreviewKeyDown="OnWindowKeyDown">
+  <Window.Resources>
+    <DrawingBrush x:Key="Noktali" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute" Viewbox="0,0,16,16" ViewboxUnits="Absolute">
+      <DrawingBrush.Drawing>
+        <DrawingGroup>
+          <GeometryDrawing Brush="Transparent"><GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,16,16"/></GeometryDrawing.Geometry></GeometryDrawing>
+          <GeometryDrawing Brush="{DynamicResource Nokta}"><GeometryDrawing.Geometry><EllipseGeometry Center="8,8" RadiusX="1.1" RadiusY="1.1"/></GeometryDrawing.Geometry></GeometryDrawing>
+        </DrawingGroup>
+      </DrawingBrush.Drawing>
+    </DrawingBrush>
+    <Style x:Key="Baslik" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+      <Setter Property="FontSize" Value="24"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="TextAlignment" Value="Center"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Aciklama" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Soluk}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="TextAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid Margin="28,22,28,18">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- 1. Telefon bağlanana kadar: karekod -->
+    <Grid x:Name="ConnectView">
+      <Border CornerRadius="16" Background="{DynamicResource Yuzey}"/>
+      <Border CornerRadius="16" Background="{StaticResource Noktali}"/>
+      <StackPanel VerticalAlignment="Center" Margin="24">
+        <TextBlock x:Name="ConnectTitle" Style="{StaticResource Baslik}"/>
+        <TextBlock x:Name="ConnectHint" Style="{StaticResource Aciklama}" Margin="0,6,0,20" MaxWidth="420"/>
+        <Border x:Name="QrCard" Background="White" CornerRadius="12" Padding="6" HorizontalAlignment="Center">
+          <Image x:Name="QrView" Width="250" Height="250" AutomationProperties.Name="{DynamicResource T.KarekodAdi}"/>
+        </Border>
+        <TextBlock x:Name="NetworkText" Style="{StaticResource Aciklama}" Margin="0,18,0,0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+          <Button x:Name="NextNetworkButton" Style="{StaticResource YaziDugme}" Content="{DynamicResource T.DigerAg}" Click="OnNextNetwork" Visibility="Collapsed" Margin="0,0,16,0"/>
+          <Button x:Name="HelpButton" Style="{StaticResource YaziDugme}" Content="{DynamicResource T.Baglanamiyor}" Click="OnHelp"/>
+          <Button x:Name="BackButton" Style="{StaticResource YaziDugme}" Content="{DynamicResource T.GeriDon}" Click="OnBack" Visibility="Collapsed" Margin="16,0,0,0"/>
+          <Button x:Name="RenewButton" Style="{StaticResource YaziDugme}" Content="{DynamicResource T.KarekodYenile}" Click="OnRenew" Visibility="Collapsed" Margin="16,0,0,0"
+                  ToolTip="{DynamicResource T.KarekodYenileIpucu}"/>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+
+    <!-- 2. Telefon bağlanınca: bırakma alanı ve liste -->
+    <Grid x:Name="TransferView" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <DockPanel Margin="0,0,0,12">
+        <Button DockPanel.Dock="Right" Style="{StaticResource YaziDugme}" Content="{DynamicResource T.KarekodGoster}" Click="OnShowQr"/>
+        <TextBlock x:Name="DeviceText" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+      </DockPanel>
+
+      <Grid Grid.Row="1" Height="172">
+        <Border CornerRadius="16" Background="{DynamicResource Yuzey}"/>
+        <Border x:Name="DropArea" CornerRadius="16" Background="{StaticResource Noktali}" BorderThickness="2" BorderBrush="Transparent"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="DropTitle" Style="{StaticResource Baslik}" FontSize="21"/>
+          <TextBlock Style="{StaticResource Aciklama}" Margin="0,4,0,14" Text="{DynamicResource T.BirakAciklama}"/>
+          <Button Style="{StaticResource AnaDugme}" Content="{DynamicResource T.DosyaSec}" Click="OnPickFiles" HorizontalAlignment="Center" Padding="26,9"/>
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="2" Margin="0,12,0,14">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBox x:Name="MessageInput" MaxLength="100000" KeyDown="OnTextKeyDown" TextChanged="OnTextChanged" AutomationProperties.Name="{DynamicResource T.MetinAdi}"/>
+        <TextBlock x:Name="TextPlaceholder" Text="{DynamicResource T.MetinYeri}" Foreground="{DynamicResource Soluk}" Margin="13,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+        <Button Grid.Column="1" Margin="8,0,0,0" Content="{DynamicResource T.TelefonaGonder}" Click="OnSendText"/>
+      </Grid>
+
+      <DockPanel x:Name="ListBar" Grid.Row="3" Margin="2,0,0,14" Visibility="Collapsed">
+        <Button x:Name="SaveAllButton" DockPanel.Dock="Right" Content="{DynamicResource T.HepsiniIndir}" Click="OnSaveAll" Margin="16,0,0,0"/>
+        <Button x:Name="ClearButton" DockPanel.Dock="Right" Style="{StaticResource YaziDugme}" Content="{DynamicResource T.ListeyiTemizle}" Click="OnClear" VerticalAlignment="Center"
+                ToolTip="{DynamicResource T.ListeyiTemizleIpucu}"/>
+        <TextBlock x:Name="SaveAllText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+
+      <TextBlock x:Name="EmptyText" Grid.Row="4" Style="{StaticResource Aciklama}" Margin="0,26,0,0" Text="{DynamicResource T.ListeBos}"/>
+      <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <ItemsControl x:Name="TransferList" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="{DynamicResource Cizgi}" BorderThickness="0,1,0,0" Padding="2,10,8,10">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxHeight="40" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                          <Setter Property="Foreground" Value="{DynamicResource Soluk}"/>
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsFailed}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Hata}"/></DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                    <ProgressBar Value="{Binding Progress, Mode=OneWay}" Visibility="{Binding ProgressVisibility}" Margin="0,8,0,2"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Button Style="{StaticResource YaziDugme}" Content="{DynamicResource T.Indir}" Click="OnSave" Visibility="{Binding SaveVisibility}"/>
+                    <Button Style="{StaticResource YaziDugme}" Content="{DynamicResource T.KlasordeGoster}" Click="OnReveal" Visibility="{Binding RevealVisibility}"/>
+                    <Button Style="{StaticResource YaziDugme}" Content="{DynamicResource T.Ac}" Click="OnOpenLink" Visibility="{Binding OpenLinkVisibility}" Margin="0,0,8,0"/>
+                    <Button Style="{StaticResource YaziDugme}" Content="{DynamicResource T.Kopyala}" Click="OnCopy" Visibility="{Binding CopyVisibility}"/>
+                    <Button Style="{StaticResource YaziDugme}" Content="{Binding RemoveText}" Click="OnRemove" Visibility="{Binding RemoveVisibility}" Margin="8,0,0,0"
+                            ToolTip="{Binding RemoveHint}"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- Her zaman: kayıt klasörü ve dil -->
+    <DockPanel Grid.Row="1" Margin="0,14,0,0">
+      <Button DockPanel.Dock="Right" Style="{StaticResource YaziDugme}" Content="{DynamicResource T.DigerDil}" Click="OnSwitchLanguage" Margin="12,0,0,0"/>
+      <Button DockPanel.Dock="Right" Style="{StaticResource YaziDugme}" Content="{DynamicResource T.KlasoruAc}" Click="OnOpenFolder" Margin="12,0,0,0"/>
+      <Button DockPanel.Dock="Right" Style="{StaticResource YaziDugme}" Content="{DynamicResource T.KlasorDegistir}" Click="OnChangeFolder" Margin="12,0,0,0"
+              ToolTip="{DynamicResource T.KlasorDegistirIpucu}"/>
+      <TextBlock x:Name="FolderText" Foreground="{DynamicResource Soluk}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+  </Grid>
+</Window>

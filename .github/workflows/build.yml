@@ -1,0 +1,35 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: dotnet test ScanDrop.slnx --configuration Release
+
+      - name: Publish
+        run: dotnet publish src/ScanDrop/ScanDrop.csproj -p:PublishProfile=tek-dosya --output publish
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScanDrop-win-x64
+          path: publish/ScanDrop.exe
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: publish/ScanDrop.exe

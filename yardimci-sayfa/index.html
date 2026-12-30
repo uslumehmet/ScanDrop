@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<!-- Bu sayfa hiçbir yere bağlanamaz: gelen fotoğraflar telefondan çıkmaz. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'">
+<title>ScanDrop</title>
+<style>
+:root { --zemin: #fff; --yuzey: #f5f4f6; --cizgi: #dddae1; --yazi: #161616; --soluk: #5e5b63; --mor: #603699; --mor-yazi: #603699; }
+@media (prefers-color-scheme: dark) {
+  :root { --zemin: #0e0e0e; --yuzey: #1a1a1a; --cizgi: #343434; --yazi: #f2f2f2; --soluk: #a9a9a9; --mor: #5f3a94; --mor-yazi: #bb9bea; }
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  display: grid; align-content: center; gap: 22px; min-height: 100dvh; max-width: 34rem; margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  background: var(--zemin); color: var(--yazi); text-align: center;
+  font: 17px/1.45 system-ui, -apple-system, Roboto, sans-serif; -webkit-text-size-adjust: 100%;
+}
+h1 { font-size: 1.6rem; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+p { color: var(--soluk); text-wrap: pretty; }
+#resimler { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 84px)); justify-content: center; gap: 8px; }
+#resimler:empty { display: none; }
+#resimler img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--yuzey); }
+button {
+  min-height: 52px; padding: 13px 18px; border: 1px solid var(--mor); border-radius: 12px;
+  background: var(--mor); color: #fff; font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+button.ikinci { background: var(--zemin); border-color: var(--cizgi); color: var(--yazi); }
+button:active { opacity: .75; }
+button:focus-visible { outline: 3px solid var(--mor-yazi); outline-offset: 2px; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<h1 id="baslik" role="status"></h1>
+<div id="resimler"></div>
+<p id="anlatim"></p>
+<button id="kaydet" type="button" hidden></button>
+<button id="kapat" type="button" class="ikinci" hidden></button>
+
+<script>
+'use strict';
+const turkce = /^tr/i.test(navigator.language);
+const T = (tr, en) => turkce ? tr : en;
+const bul = id => document.getElementById(id);
+document.documentElement.lang = T('tr', 'en');
+
+let paket = null;
+let kaynak = null; // ScanDrop sayfasının adresi
+
+function yaz(baslik, anlatim) {
+  bul('baslik').textContent = baslik;
+  bul('anlatim').textContent = anlatim;
+}
+
+function goster() {
+  const { galeri, dosyalar } = paket;
+  const resimler = dosyalar.filter(d => /^image\//.test(d.type)).slice(0, 8);
+  bul('resimler').replaceChildren(...resimler.map(d => {
+    const resim = document.createElement('img');
+    resim.alt = '';
+    resim.src = URL.createObjectURL(d);
+    return resim;
+  }));
+  bul('kaydet').textContent = galeri ? T('Galeriye kaydet', 'Save to gallery') : T('Dosyalar’a kaydet', 'Save to Files');
+  bul('kapat').textContent = T('Vazgeç', 'Cancel');
+  bul('kaydet').hidden = bul('kapat').hidden = false;
+  yaz(T(`${dosyalar.length} dosya hazır`, dosyalar.length === 1 ? '1 file is ready' : `${dosyalar.length} files are ready`),
+    galeri
+      ? T('Düğmeye bas, açılan menüde “Kaydet” yazan satıra dokun.', 'Tap the button, then choose the “Save” line in the menu.')
+      : T('Düğmeye bas, açılan menüde “Dosyalar’a Kaydet”e dokun.', 'Tap the button, then choose “Save to Files” in the menu.'));
+}
+
+bul('kaydet').addEventListener('click', async () => {
+  try {
+    await navigator.share({ files: paket.dosyalar });
+  } catch (e) {
+    if (e.name !== 'AbortError') yaz(T('Kaydedilemedi', 'Could not save'), T('Bir kez daha dene.', 'Please try once more.'));
+    return;
+  }
+  opener?.postMessage('bitti', kaynak);
+  paket = null;
+  bul('resimler').replaceChildren();
+  bul('kaydet').hidden = true;
+  bul('kapat').textContent = T('Sayfayı kapat', 'Close page');
+  yaz(T('Tamam', 'Done'), T('Bu sayfayı kapatıp geri dönebilirsin.', 'You can close this page and go back.'));
+});
+
+bul('kapat').addEventListener('click', () => {
+  if (paket) opener?.postMessage('vazgecti', kaynak);
+  close();
+});
+
+addEventListener('message', o => {
+  if (!opener || o.source !== opener || !Array.isArray(o.data?.dosyalar) || !o.data.dosyalar.every(d => d instanceof File)) return;
+  paket = o.data;
+  kaynak = o.origin;
+  if (navigator.canShare?.({ files: paket.dosyalar })) goster();
+  else yaz(T('Bu tarayıcı desteklemiyor', 'This browser is not supported'), T('Geri dönüp dosyaları tek tek kaydet.', 'Go back and save the files one by one.'));
+});
+
+if (opener) {
+  yaz(T('Dosyalar geliyor…', 'Getting your files…'), '');
+  opener.postMessage('hazir', '*'); // İçinde bilgi yok; dosyaları gönderecek sayfaya "açıldım" der.
+} else {
+  yaz('ScanDrop', T('Bu sayfa, bilgisayardan gelen fotoğrafları iPhone galerisine kaydetmeye yarar. Programın karekodunu okutunca kendiliğinden açılır.',
+    'This page saves photos from your computer to the iPhone gallery. It opens by itself after you scan the app’s QR code.'));
+}
+</script>
+</body>
+</html>

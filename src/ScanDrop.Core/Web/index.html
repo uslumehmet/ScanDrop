@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<title>ScanDrop</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <h1 id="baslik" data-en="Connected to the computer">Bilgisayara bağlandın</h1>
+  <p id="durum" role="status" data-en="Connecting…">Bağlantı kuruluyor…</p>
+</header>
+
+<main>
+  <section class="kagit" aria-label="Bilgisayara gönder" data-en-etiket="Send to the computer">
+    <label class="dugme ana"><span data-en="Send photos and videos">Fotoğraf ve video gönder</span>
+      <input id="foto" type="file" accept="image/*,video/*" multiple>
+    </label>
+    <label class="dugme"><span data-en="Send files">Dosya gönder</span>
+      <input id="dosya" type="file" multiple>
+    </label>
+  </section>
+
+  <ul id="gidenler" class="liste" aria-label="Gönderilenler" data-en-etiket="Sent"></ul>
+
+  <section>
+    <div class="baslikSatiri">
+      <h2 data-en="From the computer">Bilgisayardan gelenler</h2>
+      <button id="temizle" type="button" data-en="Clear list" hidden>Listeyi temizle</button>
+    </div>
+    <p id="bos" data-en="Files dropped on the window on your computer show up here.">Bilgisayardaki pencereye bir dosya bırakınca burada görünür.</p>
+    <div id="toplu"></div>
+    <p id="topluDurum" role="status"></p>
+    <ul id="gelenler" class="liste"></ul>
+  </section>
+
+  <form id="metinFormu">
+    <label for="metin" data-en="Text or link">Metin ya da bağlantı</label>
+    <textarea id="metin" rows="2" maxlength="100000" placeholder="Buraya yaz ya da yapıştır" data-en-yer="Type or paste here"></textarea>
+    <button class="dugme" type="submit" data-en="Send text">Metni gönder</button>
+    <p id="metinSonuc" role="status"></p>
+  </form>
+</main>
+
+<dialog id="resimPenceresi">
+  <p id="resimAnlatim"></p>
+  <div id="resimler"></div>
+  <button class="dugme" id="resimKapat" type="button" data-en="Close">Kapat</button>
+</dialog>
+
+<script src="/dil.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

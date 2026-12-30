@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ScanDrop.Core/ScanDrop.Core.csproj" />
+    <Project Path="src/ScanDrop/ScanDrop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ScanDrop.Tests/ScanDrop.Tests.csproj" />
+  </Folder>
+</Solution>
